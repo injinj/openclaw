@@ -399,3 +399,13 @@ it.each<[string, Record<string, unknown>, Record<string, unknown>, string?]>([
   expect(applyAll(raw).raw).toEqual(configWithPath(path, expected));
   expect(applyAll(raw).changes).toEqual([]);
 });
+
+it("keeps auth.cooldowns.billingLockout while stripping the retired numeric knobs", () => {
+  const result = applyAll({
+    auth: { cooldowns: { billingLockout: false, billingBackoffHours: 5, billingMaxHours: 24 } },
+  });
+  expect(result.raw).toEqual({ auth: { cooldowns: { billingLockout: false } } });
+  expect(result.changes).toContain(
+    "Removed retired runtime tuning knobs: auth.cooldowns.billingBackoffHours, auth.cooldowns.billingMaxHours; built-in defaults now apply.",
+  );
+});
