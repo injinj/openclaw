@@ -147,6 +147,8 @@ export type AuthProfileFailureReduction = {
   probeEligible: boolean;
   /** Resolved by the caller: workers cannot read plugin metadata. */
   providerManagesAvailability?: boolean;
+  /** auth.cooldowns.billingLockout resolved by the caller; false => short cooldown for billing. */
+  billingLockout?: boolean;
 };
 
 export type PersonalAuthProfileUsageReduction =
@@ -193,7 +195,14 @@ export function reduceAuthProfileFailure(
     currentWhamResult?.available && stored?.blockedReason === "subscription_limit"
       ? reconcileWhamBlock(stored, currentWhamResult, now)
       : (stored ?? {});
-  const computed = computeNextProfileUsageStats({ existing, now, reason, modelId, retryAfterMs });
+  const computed = computeNextProfileUsageStats({
+    existing,
+    now,
+    reason,
+    modelId,
+    retryAfterMs,
+    billingLockout: input.billingLockout,
+  });
   return currentWhamResult
     ? applyWhamCooldownResult({ existing, computed, now, reason, whamResult: currentWhamResult })
     : computed;
