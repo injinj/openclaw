@@ -296,7 +296,7 @@ plugins, and installed skills.
     | `/reset [soft [message]]` | Reset the current session in place. `soft` keeps the transcript, drops reused CLI backend session ids, and reruns startup |
     | `/name <title>` | Name or rename the current session. Omit the title to see the current name and a suggestion |
     | `/fork [title]` | Copy the current conversation into an independent session; supported channel threads create a sibling thread |
-    | `/compact [instructions]` | Compact the session context. See [Compaction](/concepts/compaction) |
+    | `/compact [--no-flush] [instructions]` | Compact the session context, running the pre-compaction memory flush first unless `--no-flush` is given. See [Compaction](/concepts/compaction) |
     | `/stop` | Abort the current run |
     | `/session idle <duration\|off>` | Manage thread-binding idle expiry |
     | `/session max-age <duration\|off>` | Manage thread-binding max-age expiry |
