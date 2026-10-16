@@ -22,41 +22,14 @@ import { formatErrorMessage } from "../../infra/errors.js";
 import { resolveSystemEventQueueKey } from "../../infra/system-event-ownership.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { matchCommandPrefix, rejectUnauthorizedCommand } from "./command-gates.js";
+import { parseCompactCommandArgs } from "./commands-compact.args.js";
 import type { CommandHandler, CommandHandlerResult } from "./commands-types.js";
 import { createCompactionNoticePayload } from "./compaction-notice.js";
 import { stripMentions } from "./mentions.js";
 
 const compactCommandLog = createSubsystemLogger("auto-reply/compaction");
 
-/** Bare-word and flag spellings that skip the pre-compaction memory flush. */
-const COMPACT_NO_FLUSH_TOKENS = new Set(["--no-flush", "--noflush", "noflush"]);
-
-export type CompactCommandArgs = {
-  customInstructions?: string;
-  skipMemoryFlush: boolean;
-};
-
-/** Split /compact arguments into flags and the free-text summary instructions. */
-export function parseCompactCommandArgs(rest: string | undefined): CompactCommandArgs {
-  const text = rest?.trim() ?? "";
-  if (!text) {
-    return { skipMemoryFlush: false };
-  }
-  let skipMemoryFlush = false;
-  const remaining: string[] = [];
-  for (const token of text.split(/\s+/)) {
-    if (COMPACT_NO_FLUSH_TOKENS.has(normalizeLowercaseStringOrEmpty(token))) {
-      skipMemoryFlush = true;
-      continue;
-    }
-    remaining.push(token);
-  }
-  const customInstructions = remaining.join(" ").trim();
-  return {
-    customInstructions: customInstructions.length ? customInstructions : undefined,
-    skipMemoryFlush,
-  };
-}
+export { parseCompactCommandArgs, type CompactCommandArgs } from "./commands-compact.args.js";
 
 function formatCompactionReason(reason?: string): string | undefined {
   const text = normalizeOptionalString(reason);
@@ -309,7 +282,8 @@ export async function handleCompactCommand(
           return failure;
         }
         assertOwnerBeforeAcceptance();
-        if (!skipMemoryFlush) {
+        // No resolved model means no flush run can be built; compaction reports that itself.
+        if (!skipMemoryFlush && model) {
           // Manual compaction summarizes the same context automatic compaction would, so
           // give the agent the same chance to persist memory first. The flush helper owns
           // the gate (threshold, per-compaction dedupe, memoryFlush.enabled, sandbox, CLI
@@ -349,7 +323,7 @@ export async function handleCompactCommand(
               cfg: params.cfg,
               sessionKey: params.sessionKey,
               provider: params.provider,
-              model: params.model,
+              model,
               auth: {
                 authProfileId: preFlushEntry.authProfileOverride?.trim() || undefined,
                 authProfileIdSource: resolveCollapsedSessionAuthPinSource(preFlushEntry),
@@ -360,7 +334,7 @@ export async function handleCompactCommand(
               cfg: params.cfg,
               followupRun,
               promptForEstimate: "",
-              defaultModel: params.model,
+              defaultModel: model,
               resolvedVerboseLevel: params.resolvedVerboseLevel ?? "off",
               sessionEntry: preFlushEntry,
               sessionStore: params.sessionStore,

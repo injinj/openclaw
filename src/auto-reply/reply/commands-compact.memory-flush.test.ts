@@ -167,7 +167,6 @@ describe("handleCompactCommand memory flush", () => {
     expect(flushCall.sessionKey).toBe("agent:main:main");
     expect(flushCall.runtimePolicySessionKey).toBe("agent:main:main");
     expect(flushCall.storePath).toContain("openclaw-compact-store");
-    expect(flushCall.isHeartbeat).toBe(false);
     expect(flushCall.promptForEstimate).toBe("");
     expect(flushCall.defaultModel).toBe("claude-opus-4");
     expect(flushCall.abortSignal).toBe(abortController.signal);
@@ -431,7 +430,7 @@ describe("handleCompactCommand memory flush gate (real runMemoryFlushIfNeeded)",
       updatedAt: Date.now(),
       totalTokens: 190_000,
       totalTokensFresh: true,
-      totalTokensVersion: 1,
+      totalTokensVersion: 2,
       compactionCount: 24,
       memoryFlush: { kind: "succeeded", compactionCount: 24 },
     };
@@ -469,7 +468,7 @@ describe("handleCompactCommand memory flush gate (real runMemoryFlushIfNeeded)",
       updatedAt: Date.now(),
       totalTokens: 190_000,
       totalTokensFresh: true,
-      totalTokensVersion: 1,
+      totalTokensVersion: 2,
       compactionCount: 24,
       memoryFlush: { kind: "succeeded", compactionCount: 23 },
     };

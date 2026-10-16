@@ -1470,7 +1470,7 @@ var External = [
     /(^ok$|^defaults$)/u,
     /(^name$)/u,
     /(^ok$|^groups$|^sectionOrder$|^updatedSessions$)/u,
-    /(^key$|^agentId$|^maxLines$)/u,
+    /(^key$|^agentId$|^maxLines$|^skipMemoryFlush$)/u,
     /(^sessionKey$|^agentId$|^leafEntryId$)/u,
     /(^sessionKey$|^agentId$|^entryId$)/u,
     /(^key$|^agentId$|^agentScope$|^creatorKey$|^startDate$|^endDate$|^mode$|^range$|^groupBy$|^includeHistorical$|^utcOffset$|^timeZone$|^limit$|^projection$|^offset$|^query$|^selectedDays$|^selectedHours$|^selectedSessions$|^recentKeys$|^sort$|^sortDirection$|^includeContextWeight$)/u,
@@ -16984,7 +16984,10 @@ var External = [
     ) &&
     check_6(value.key) &&
     (value.agentId === void 0 || !("agentId" in value) || check_65(value.agentId)) &&
-    (value.maxLines === void 0 || !("maxLines" in value) || check_491(value.maxLines)),
+    (value.maxLines === void 0 || !("maxLines" in value) || check_491(value.maxLines)) &&
+    (value.skipMemoryFlush === void 0 ||
+      !("skipMemoryFlush" in value) ||
+      check_64(value.skipMemoryFlush)),
   check_2524 = (value) => check_610(value),
   check_2525 = (value) => check_2526(value),
   check_2526 = (value) =>
